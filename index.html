@@ -302,17 +302,7 @@
 
   /* ---------- Drawing (polaroid) ---------- */
   .polaroid-wrap { perspective:1000px; margin-top:36px; position:relative; isolation:isolate; }
-  .angels-img {
-    position:absolute; left:50%; top:52%; transform:translate(-50%,-50%);
-    width:min(130vw,620px); height:auto; z-index:-1; pointer-events:none; user-select:none;
-    opacity:.92;
-    filter:drop-shadow(0 0 26px rgba(255,255,255,.4)) drop-shadow(0 0 60px rgba(251,191,36,.28));
-    animation:angelsFloat 5.5s ease-in-out infinite;
-  }
-  @keyframes angelsFloat {
-    0%,100% { transform:translate(-50%,-50%) scale(1); }
-    50%     { transform:translate(-50%,-52%) scale(1.025); }
-  }
+  .angels-img { display:none; }
   .polaroid {
     background:#fdfdfd; padding:14px 14px 52px; border-radius:8px;
     width:min(300px,72vw); transform:rotate(-4deg);
@@ -511,7 +501,6 @@
     .shuttle { font-size:30px; }
     .polaroid { width:min(270px,70vw); }
     .polaroid img { max-height:320px; }
-    .angels-img { width:min(150vw,560px); }
     .planet.p1 { width:140px;height:140px; }
     .planet.p1::after { width:200px;height:44px; }
     .planet.p3 { width:90px;height:90px; }
@@ -583,7 +572,6 @@
   <section class="section" style="min-height:auto; padding:80px 20px;">
     <h2 class="bd-heading" style="font-size:clamp(1.6rem,5vw,2.8rem)">Something I Made Just For You 🖍️</h2>
     <div class="polaroid-wrap reveal-anim">
-      <img class="angels-img" src="angel-wings.svg" alt="" aria-hidden="true">
       <div class="polaroid">
         <div class="tape"></div>
         <img src="drawing.jpg" alt="A drawing made with love for Adhithi">
