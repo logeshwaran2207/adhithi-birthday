@@ -301,7 +301,28 @@
   .reveal-anim.visible { opacity:1; transform:none; }
 
   /* ---------- Drawing (polaroid) ---------- */
-  .polaroid-wrap { perspective:1000px; margin-top:36px; }
+  .polaroid-wrap { perspective:1000px; margin-top:36px; position:relative; isolation:isolate; }
+  .angel-wing {
+    position:absolute; top:50%; font-size:clamp(110px,30vw,210px); line-height:1;
+    opacity:.85; z-index:-1; pointer-events:none; user-select:none;
+    filter:drop-shadow(0 0 25px rgba(251,191,36,.55)) drop-shadow(0 0 50px rgba(192,132,252,.35));
+  }
+  .angel-wing.left {
+    right:104%; transform:translateY(-50%) rotate(14deg);
+    animation:wingFlapL 3.4s ease-in-out infinite;
+  }
+  .angel-wing.right {
+    left:104%; transform:translateY(-50%) scaleX(-1) rotate(14deg);
+    animation:wingFlapR 3.4s ease-in-out infinite;
+  }
+  @keyframes wingFlapL {
+    0%,100% { transform:translateY(-50%) rotate(10deg) scaleY(1); }
+    50%     { transform:translateY(-50%) rotate(18deg) scaleY(.92); }
+  }
+  @keyframes wingFlapR {
+    0%,100% { transform:translateY(-50%) scaleX(-1) rotate(10deg) scaleY(1); }
+    50%     { transform:translateY(-50%) scaleX(-1) rotate(18deg) scaleY(.92); }
+  }
   .polaroid {
     background:#fdfdfd; padding:14px 14px 52px; border-radius:8px;
     width:min(300px,72vw); transform:rotate(-4deg);
@@ -500,6 +521,7 @@
     .shuttle { font-size:30px; }
     .polaroid { width:min(270px,70vw); }
     .polaroid img { max-height:320px; }
+    .angel-wing { font-size:clamp(80px,22vw,140px); }
     .planet.p1 { width:140px;height:140px; }
     .planet.p1::after { width:200px;height:44px; }
     .planet.p3 { width:90px;height:90px; }
@@ -571,6 +593,8 @@
   <section class="section" style="min-height:auto; padding:80px 20px;">
     <h2 class="bd-heading" style="font-size:clamp(1.6rem,5vw,2.8rem)">Something I Made Just For You 🖍️</h2>
     <div class="polaroid-wrap reveal-anim">
+      <span class="angel-wing left">🪽</span>
+      <span class="angel-wing right">🪽</span>
       <div class="polaroid">
         <div class="tape"></div>
         <img src="drawing.jpg" alt="A drawing made with love for Adhithi">
