@@ -757,8 +757,8 @@ let lastFirework = 0;
 function fxLoop(t){
   fctx.clearRect(0,0,fx.width,fx.height);
 
-  if(celebration && t - lastFirework > (Math.random()<0.3?400:850)){
-    launchFirework(Math.random()<0.35); lastFirework = t;
+  if(celebration && t - lastFirework > (Math.random()<0.25?1600:2800)){
+    launchFirework(Math.random()<0.2); lastFirework = t;
   }
   if(celebration && Math.random()<0.015) spawnHeart();
 
@@ -768,7 +768,7 @@ function fxLoop(t){
     fctx.globalAlpha = 0.8; fctx.fillStyle = f.color;
     fctx.beginPath(); fctx.arc(f.x, f.y, 2.5, 0, Math.PI*2); fctx.fill();
     if(f.y <= f.ty || f.vy > -0.8){
-      burst(f.x, f.y, f.big?130:85, f.big?8:6);
+      burst(f.x, f.y, f.big?80:50, f.big?6:4.5);
       fireworks.splice(i,1);
     }
   }
