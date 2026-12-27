@@ -228,11 +228,29 @@
     to{ width:150vmax; height:150vmax; opacity:0; border-width:1px; }
   }
   .angel-icon {
-    font-size:clamp(90px,20vw,150px); line-height:1; margin-bottom:8px;
-    filter:drop-shadow(0 0 30px rgba(251,191,36,.8)) drop-shadow(0 0 60px rgba(192,132,252,.5));
-    animation:emblemFloat 4s ease-in-out infinite, emblemIn .9s cubic-bezier(.2,1.5,.4,1) backwards;
+    font-size:clamp(80px,16vw,120px); line-height:1; margin-bottom:8px; position:relative;
+    filter:drop-shadow(0 0 24px rgba(251,191,36,.75)) drop-shadow(0 0 55px rgba(192,132,252,.5));
+    animation:angelFly 3.2s ease-in-out infinite, emblemIn .9s cubic-bezier(.2,1.5,.4,1) backwards;
+    transform-origin:center bottom;
   }
-  @keyframes emblemFloat { 50%{ transform:translateY(-12px) scale(1.05) rotate(-4deg); } }
+  /* sparkles orbiting the fairy */
+  .angel-icon::before, .angel-icon::after {
+    content:'✨'; position:absolute; font-size:.45em; opacity:0;
+    animation:sparkOrbit 2.4s ease-in-out infinite;
+  }
+  .angel-icon::before { top:-6%; left:8%; animation-delay:0s; }
+  .angel-icon::after  { content:'⭐'; bottom:4%; right:6%; animation-delay:1.2s; }
+  @keyframes sparkOrbit {
+    0%,100% { opacity:0; transform:translate(0,0) scale(.4) rotate(0deg); }
+    30%     { opacity:1; transform:translate(-14px,-16px) scale(1) rotate(40deg); }
+    60%     { opacity:.9; transform:translate(10px,-26px) scale(.8) rotate(-30deg); }
+  }
+  @keyframes angelFly {
+    0%,100% { transform:translateY(0) rotate(-5deg) scale(1); }
+    25%     { transform:translateY(-16px) rotate(4deg) scale(1.04); }
+    50%     { transform:translateY(-8px) rotate(-3deg) scale(1.02); }
+    75%     { transform:translateY(-18px) rotate(5deg) scale(1.05); }
+  }
   @keyframes emblemIn { from{ opacity:0; transform:scale(.3);} to{ opacity:1; transform:scale(1);} }
 
   /* ---------- Main ---------- */
@@ -526,7 +544,7 @@
 <!-- ============ TRANSITION ============ -->
 <div id="transition">
   <div class="ring"></div><div class="ring" style="animation-delay:.25s"></div><div class="ring" style="animation-delay:.5s"></div>
-  <div class="angel-icon">😇</div>
+  <div class="angel-icon">🧚</div>
   <h2>✨ Happy Birthday, Adhithi! ✨</h2>
 </div>
 
