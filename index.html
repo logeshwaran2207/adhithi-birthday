@@ -227,6 +227,13 @@
   @keyframes ringExpand {
     to{ width:150vmax; height:150vmax; opacity:0; border-width:1px; }
   }
+  .angel-icon {
+    font-size:clamp(90px,20vw,150px); line-height:1; margin-bottom:8px;
+    filter:drop-shadow(0 0 30px rgba(251,191,36,.8)) drop-shadow(0 0 60px rgba(192,132,252,.5));
+    animation:emblemFloat 4s ease-in-out infinite, emblemIn .9s cubic-bezier(.2,1.5,.4,1) backwards;
+  }
+  @keyframes emblemFloat { 50%{ transform:translateY(-12px) scale(1.05) rotate(-4deg); } }
+  @keyframes emblemIn { from{ opacity:0; transform:scale(.3);} to{ opacity:1; transform:scale(1);} }
 
   /* ---------- Main ---------- */
   #main { display:none; position:relative; z-index:5; }
@@ -519,6 +526,7 @@
 <!-- ============ TRANSITION ============ -->
 <div id="transition">
   <div class="ring"></div><div class="ring" style="animation-delay:.25s"></div><div class="ring" style="animation-delay:.5s"></div>
+  <div class="angel-icon">😇</div>
   <h2>✨ Happy Birthday, Adhithi! ✨</h2>
 </div>
 
