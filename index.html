@@ -78,6 +78,27 @@
     position:fixed; top:0; left:0; width:100%; height:95px; z-index:30;
     pointer-events:none; overflow:visible;
   }
+  .fairy-lights.bottom { top:auto; bottom:0; }
+  .fairy-lights.bottom svg { animation-name:lightsSwayB; }
+  @keyframes lightsSwayB { 0%,100%{ transform:rotate(.6deg);} 50%{ transform:rotate(-.6deg);} }
+
+  /* ---------- Balloons ---------- */
+  .balloon { position:fixed; bottom:-110px; z-index:25; pointer-events:none;
+    animation-name:riseBalloon; animation-timing-function:linear; animation-fill-mode:forwards; }
+  @keyframes riseBalloon {
+    from{ transform:translate(0,0); }
+    to{ transform:translate(var(--dx,0px),-118vh); }
+  }
+  .balloon .sway { animation:swayX 2.8s ease-in-out infinite alternate; }
+  @keyframes swayX {
+    from{ transform:translateX(-12px) rotate(-4deg); }
+    to{ transform:translateX(12px) rotate(4deg); }
+  }
+  .balloon .body { border-radius:50% 50% 50% 50%/55% 55% 45% 45%; margin:0 auto; position:relative; }
+  .balloon .knot { width:0; height:0; margin:0 auto;
+    border-left:6px solid transparent; border-right:6px solid transparent; border-top:8px solid #888; }
+  .balloon .string { width:2px; height:70px; margin:0 auto;
+    background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.12)); }
   .fairy-lights svg { display:block; overflow:visible; animation:lightsSway 7s ease-in-out infinite; transform-origin:top center; }
   @keyframes lightsSway { 0%,100%{ transform:rotate(-.6deg);} 50%{ transform:rotate(.6deg);} }
   .bulb { animation:bulbGlow 2.4s ease-in-out infinite; }
@@ -531,6 +552,7 @@
 <div class="planet p2" id="pl2"></div>
 <div class="planet p3" id="pl3"></div>
 <div class="fairy-lights"><svg id="lightsSvg"></svg></div>
+<div class="fairy-lights bottom"><svg id="lightsSvg2"></svg></div>
 <button id="musicBtn" title="Toggle music">🎵</button>
 
 <!-- ============ INTRO ============ -->
@@ -643,36 +665,72 @@
 </main>
 
 <script>
-/* ---------- Fairy lights (warm golden string) ---------- */
-const lightsSvg = document.getElementById('lightsSvg');
+/* ---------- Fairy lights (warm golden strings, top + bottom) ---------- */
 let lightsTimer = null;
-function buildLights(){
+function buildStrand(svg, mirror){
   const W = innerWidth, H = 95;
-  lightsSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  lightsSvg.setAttribute('width', W);
-  lightsSvg.setAttribute('height', H);
-  const N = Math.max(14, Math.floor(W/65));
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+  const N = Math.max(14, Math.floor(W/60));
   const P0 = {x:0, y:14}, C = {x:W/2, y:96}, P1 = {x:W, y:14};
+  const yAt = t => {
+    const y = (1-t)*(1-t)*P0.y + 2*(1-t)*t*C.y + t*t*P1.y;
+    return mirror ? H - y : y;
+  };
+  const wireY0 = mirror ? H-14 : 14, wireYC = mirror ? H-96 : 96, wireY1 = mirror ? H-14 : 14;
   let html = `<defs>
-    <radialGradient id="bulbGlow" cx=".5" cy=".5" r=".5">
+    <radialGradient id="bulbGlow${mirror?2:1}" cx=".5" cy=".5" r=".5">
       <stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/>
       <stop offset=".45" stop-color="#ffbf4d" stop-opacity=".45"/>
       <stop offset="1" stop-color="#ff9d2e" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <path d="M0,14 Q${W/2},96 ${W},14" stroke="rgba(255,255,255,.16)" stroke-width="2" fill="none"/>`;
+  <path d="M0,${wireY0} Q${W/2},${wireYC} ${W},${wireY1}" stroke="rgba(255,255,255,.16)" stroke-width="2" fill="none"/>`;
   for(let i=0;i<=N;i++){
     const t = i/N;
     const x = (1-t)*(1-t)*P0.x + 2*(1-t)*t*C.x + t*t*P1.x;
-    const y = (1-t)*(1-t)*P0.y + 2*(1-t)*t*C.y + t*t*P1.y;
-    const delay = ((i*0.14) % 2.4).toFixed(2);
-    html += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="url(#bulbGlow)" style="animation-delay:${delay}s"/>
+    const y = yAt(t);
+    const delay = ((i*0.14 + (mirror?1.2:0)) % 2.4).toFixed(2);
+    const gid = mirror ? 'bulbGlow2' : 'bulbGlow1';
+    html += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="url(#${gid})" style="animation-delay:${delay}s"/>
              <circle class="bulb-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#fff3c4" style="animation-delay:${delay}s"/>`;
   }
-  lightsSvg.innerHTML = html;
+  svg.innerHTML = html;
+}
+function buildLights(){
+  buildStrand(document.getElementById('lightsSvg'), false);
+  buildStrand(document.getElementById('lightsSvg2'), true);
 }
 buildLights();
 addEventListener('resize', ()=>{ clearTimeout(lightsTimer); lightsTimer = setTimeout(buildLights, 200); });
+
+/* ---------- Floating balloons ---------- */
+const balloonColors = [
+  ['#f472b6','#be185d'], ['#a78bfa','#6d28d9'], ['#67e8f9','#0e7490'],
+  ['#fde047','#d97706'], ['#f9a8d4','#db2777'], ['#6ee7b7','#047857'], ['#fda4af','#9f1239']
+];
+function spawnBalloon(){
+  if(document.querySelectorAll('.balloon').length > 7) return;
+  const b = document.createElement('div');
+  b.className = 'balloon';
+  const [c1, c2] = balloonColors[Math.floor(Math.random()*balloonColors.length)];
+  const size = 42 + Math.random()*30;
+  b.style.left = (Math.random()*90 + 5) + 'vw';
+  b.style.setProperty('--dx', (Math.random()*90 - 45) + 'px');
+  b.style.animationDuration = (15 + Math.random()*9) + 's';
+  b.innerHTML = `<div class="sway">
+    <div class="body" style="width:${size}px;height:${(size*1.28).toFixed(0)}px;
+      background:radial-gradient(circle at 32% 26%, rgba(255,255,255,.55), ${c1} 48%, ${c2});
+      box-shadow:0 0 22px ${c1}55, inset -5px -8px 12px rgba(0,0,0,.18);"></div>
+    <div class="knot" style="border-top-color:${c2}"></div>
+    <div class="string"></div>
+  </div>`;
+  b.addEventListener('animationend', ()=> b.remove());
+  document.body.appendChild(b);
+}
+setInterval(spawnBalloon, 3400);
+spawnBalloon();
 
 /* ---------- Sprinkle decorations on cake tiers ---------- */
 const sprinkleColors = ['#c4b5fd','#a78bfa','#67e8f9','#e0e7ff','#fcd34d','#34d399'];
