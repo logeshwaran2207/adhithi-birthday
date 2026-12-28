@@ -690,10 +690,10 @@ function buildLights(){
   svg.setAttribute('width', W);
   svg.setAttribute('height', H);
   const N = Math.max(14, Math.floor(W/60));
-  // two strands: [endY, controlY, twinkleOffset]
+  // two strands meeting at a peak in the center: left->center, center->right
   const strands = [
-    { y0:14, cy:96,  off:0   },
-    { y0:54, cy:4,   off:1.2 }
+    { p0:{x:0,      y:56}, c:{x:W*0.26, y:0},  p1:{x:W/2,    y:14}, off:0   },
+    { p0:{x:W/2,    y:14}, c:{x:W*0.74, y:0},  p1:{x:W,      y:56}, off:1.2 }
   ];
   let html = `<defs>
     <radialGradient id="bulbGlow" cx=".5" cy=".5" r=".5">
@@ -703,11 +703,15 @@ function buildLights(){
     </radialGradient>
   </defs>`;
   for(const s of strands){
-    html += `<path d="M0,${s.y0} Q${W/2},${s.cy} ${W},${s.y0}" stroke="rgba(255,255,255,.16)" stroke-width="2" fill="none"/>`;
-    for(let i=0;i<=N;i++){
-      const t = i/N;
-      const x = (1-t)*(1-t)*0 + 2*(1-t)*t*(W/2) + t*t*W;
-      const y = (1-t)*(1-t)*s.y0 + 2*(1-t)*t*s.cy + t*t*s.y0;
+    const pt = t => ({
+      x: (1-t)*(1-t)*s.p0.x + 2*(1-t)*t*s.c.x + t*t*s.p1.x,
+      y: (1-t)*(1-t)*s.p0.y + 2*(1-t)*t*s.c.y + t*t*s.p1.y
+    });
+    const a = pt(0), b = pt(1);
+    html += `<path d="M${a.x},${a.y} Q${s.c.x},${s.c.y} ${b.x},${b.y}" stroke="rgba(255,255,255,.16)" stroke-width="2" fill="none"/>`;
+    for(let i=0;i<=N/2;i++){
+      const t = i/(N/2);
+      const {x, y} = pt(t);
       const delay = ((i*0.14 + s.off) % 2.4).toFixed(2);
       html += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="url(#bulbGlow)" style="animation-delay:${delay}s"/>
                <circle class="bulb-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#fff3c4" style="animation-delay:${delay}s"/>`;
