@@ -724,8 +724,20 @@ function drawStrands(svg, W, H, strands, pid){
         <stop offset=".4" stop-color="hsl(${h},100%,60%)" stop-opacity=".45"/>
         <stop offset="1" stop-color="hsl(${h},100%,55%)" stop-opacity="0"/>
       </radialGradient></defs>`;
-      html += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="url(#${gid})" style="animation-delay:${delay}s"/>
-               <circle class="bulb-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="hsl(${h},100%,86%)" style="animation-delay:${delay}s"/>`;
+      const isStar = (i % 5 === 2);
+      if(isStar){
+        const R = 7.5, r = 3.1, pts = [];
+        for(let k = 0; k < 10; k++){
+          const ang = -Math.PI/2 + k*Math.PI/5, rad = k % 2 ? r : R;
+          pts.push(`${(x + rad*Math.cos(ang)).toFixed(1)},${(y + rad*Math.sin(ang)).toFixed(1)}`);
+        }
+        const d = `M${pts.join(' L')} Z`;
+        html += `<path class="bulb" d="${d}" fill="url(#${gid})" style="animation-delay:${delay}s"/>
+                 <path class="bulb-core" d="${d}" fill="hsl(${h},100%,88%)" style="animation-delay:${delay}s"/>`;
+      } else {
+        html += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="url(#${gid})" style="animation-delay:${delay}s"/>
+                 <circle class="bulb-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="hsl(${h},100%,86%)" style="animation-delay:${delay}s"/>`;
+      }
     }
   });
   svg.innerHTML = html;
