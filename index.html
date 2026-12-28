@@ -81,6 +81,11 @@
   .fairy-lights.bottom { top:auto; bottom:0; }
   .fairy-lights.bottom svg { animation-name:lightsSwayB; }
   @keyframes lightsSwayB { 0%,100%{ transform:rotate(.6deg);} 50%{ transform:rotate(-.6deg);} }
+  .fairy-lights.side { top:0; height:100vh; width:58px; }
+  .fairy-lights.side.left { left:0; }
+  .fairy-lights.side.right { right:0; }
+  .fairy-lights.side svg { animation:sideSway 9s ease-in-out infinite alternate; }
+  @keyframes sideSway { from{ transform:translateX(0);} to{ transform:translateX(5px);} }
 
   /* ---------- Balloons ---------- */
   .balloon { position:fixed; bottom:-110px; z-index:25; pointer-events:none;
@@ -570,6 +575,8 @@
 <div class="planet p3" id="pl3"></div>
 <div class="fairy-lights"><svg id="lightsSvg"></svg></div>
 <div class="fairy-lights bottom"><svg id="lightsSvg2"></svg></div>
+<div class="fairy-lights side left"><svg id="lightsSvgL"></svg></div>
+<div class="fairy-lights side right"><svg id="lightsSvgR"></svg></div>
 <button id="musicBtn" title="Toggle music">🎵</button>
 
 <!-- ============ INTRO ============ -->
@@ -722,6 +729,36 @@ function buildStrand(svg, mirror){
 function buildLights(){
   buildStrand(document.getElementById('lightsSvg'), false);
   buildStrand(document.getElementById('lightsSvg2'), true);
+  buildSideStrand(document.getElementById('lightsSvgL'), 0);
+  buildSideStrand(document.getElementById('lightsSvgR'), Math.PI);
+}
+
+/* vertical strands down left/right edges */
+function buildSideStrand(svg, phase){
+  const W = 58, H = innerHeight;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+  const count = Math.max(8, Math.floor(H/55));
+  const cx = W/2;
+  let html = `<defs>
+    <radialGradient id="sideGlow${phase? 'R':'L'}" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#ffbf4d" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ff9d2e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M${cx},-10 C ${cx+16},${H*0.3} ${cx-16},${H*0.65} ${cx},${H+10}" stroke="rgba(255,255,255,.14)" stroke-width="2" fill="none"/>`;
+  const gid = phase ? 'sideGlowR' : 'sideGlowL';
+  for(let i=0;i<=count;i++){
+    const t = i/count;
+    const y = t*H;
+    const x = cx + 13*Math.sin(t*Math.PI*2 + phase);
+    const delay = ((i*0.11 + (phase?0.6:0)) % 2.4).toFixed(2);
+    html += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="url(#${gid})" style="animation-delay:${delay}s"/>
+             <circle class="bulb-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#fff3c4" style="animation-delay:${delay}s"/>`;
+  }
+  svg.innerHTML = html;
 }
 buildLights();
 addEventListener('resize', ()=>{ clearTimeout(lightsTimer); lightsTimer = setTimeout(buildLights, 200); });
