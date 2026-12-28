@@ -239,10 +239,36 @@
   }
   #transition.show { display:flex; animation:flashIn .5s; }
   @keyframes flashIn { from{opacity:0} to{opacity:1} }
-  #transition h2 {
-    font-size:clamp(1.5rem,5vw,3rem); color:#fff; font-weight:800;
-    text-shadow:0 0 40px #fff, 0 0 80px #c4b5fd, 0 0 140px #a78bfa;
-    animation:zoomIn 1.5s cubic-bezier(.2,1.6,.4,1);
+  #transition h2 { position:relative; z-index:1; line-height:1.25; }
+  #transition .tb {
+    display:block; font-weight:800; font-size:clamp(1.5rem,5vw,3rem);
+    background:linear-gradient(90deg,#fde68a,#f9a8d4,#c4b5fd,#67e8f9,#fde68a);
+    background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:shineText 4s linear infinite;
+    filter:drop-shadow(0 0 22px rgba(240,171,252,.7));
+  }
+  #transition .ta {
+    display:block; margin-top:8px;
+    font-family:'Segoe Script','Brush Script MT','Lucida Handwriting',cursive;
+    font-size:clamp(2.8rem,11vw,6rem); font-weight:700;
+    background:linear-gradient(90deg,#fff7d6,#ffd166,#ff9f1c,#ffd166,#fff7d6);
+    background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:shineText 4s linear infinite, nameGlow 2.4s ease-in-out infinite;
+    filter:drop-shadow(0 0 28px rgba(255,209,102,.85));
+  }
+  @keyframes nameGlow {
+    0%,100%{ filter:drop-shadow(0 0 22px rgba(255,209,102,.7)); }
+    50%{ filter:drop-shadow(0 0 44px rgba(255,159,28,.95)); }
+  }
+  .t-letter {
+    display:inline-block;
+    animation:letterPop .75s cubic-bezier(.2,1.8,.4,1) backwards;
+  }
+  @keyframes letterPop {
+    0%{ opacity:0; transform:translateY(36px) scale(.3) rotate(-18deg); }
+    100%{ opacity:1; transform:translateY(0) scale(1) rotate(0deg); }
   }
   @keyframes zoomIn {
     0%{ transform:scale(.2); opacity:0; }
@@ -597,7 +623,7 @@
 <div id="transition">
   <div class="ring"></div><div class="ring" style="animation-delay:.25s"></div><div class="ring" style="animation-delay:.5s"></div>
   <div class="angel-icon">🧚‍♀️</div>
-  <h2>✨ Happy Birthday, Adhithi! ✨</h2>
+  <h2><span class="tb">Happy Birthday,</span><span class="ta">Adhithi</span> ✨</h2>
 </div>
 
 <!-- ============ MAIN ============ -->
@@ -964,6 +990,7 @@ function ignite(){
 
   const tr = document.getElementById('transition');
   tr.classList.add('show');
+  letterizeTitle();
 
   setTimeout(()=>{
     tr.classList.remove('show');
@@ -974,6 +1001,23 @@ function ignite(){
     for(let i=0;i<6;i++) setTimeout(()=>launchFirework(true), i*220);
   }, 1800);
 }
+/* Letter-by-letter pop-in for the transition title */
+function letterizeTitle(){
+  document.querySelectorAll('#transition .tb, #transition .ta').forEach((el, idx) => {
+    const text = el.textContent;
+    el.textContent = '';
+    let d = 0;
+    [...text].forEach(ch => {
+      const sp = document.createElement('span');
+      sp.className = 't-letter';
+      sp.style.animationDelay = (d * 0.045 + idx * 0.9) + 's';
+      sp.innerHTML = ch === ' ' ? '&nbsp;' : ch;
+      el.appendChild(sp);
+      d++;
+    });
+  });
+}
+
 flame.addEventListener('click', ignite);
 igniteBtn.addEventListener('click', ignite);
 
