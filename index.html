@@ -85,15 +85,15 @@
     from{ transform:translate(0,0); }
     to{ transform:translate(var(--dx,0px),-118vh); }
   }
-  .balloon .sway { animation:swayX 2.8s ease-in-out infinite alternate; }
+  .balloon .sway, .tr-balloon .sway { animation:swayX 2.8s ease-in-out infinite alternate; }
   @keyframes swayX {
     from{ transform:translateX(-12px) rotate(-4deg); }
     to{ transform:translateX(12px) rotate(4deg); }
   }
-  .balloon .body { border-radius:50% 50% 50% 50%/55% 55% 45% 45%; margin:0 auto; position:relative; }
-  .balloon .knot { width:0; height:0; margin:0 auto;
+  .balloon .body, .tr-balloon .body { border-radius:50% 50% 50% 50%/55% 55% 45% 45%; margin:0 auto; position:relative; }
+  .balloon .knot, .tr-balloon .knot { width:0; height:0; margin:0 auto;
     border-left:6px solid transparent; border-right:6px solid transparent; border-top:8px solid #888; }
-  .balloon .string { width:2px; height:70px; margin:0 auto;
+  .balloon .string, .tr-balloon .string { width:2px; height:70px; margin:0 auto;
     background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.12)); }
   .fairy-lights svg { display:block; overflow:visible; animation:lightsSway 7s ease-in-out infinite; transform-origin:top center; }
   @keyframes lightsSway { 0%,100%{ transform:rotate(-.6deg);} 50%{ transform:rotate(.6deg);} }
@@ -238,6 +238,10 @@
     align-items:center; justify-content:center; text-align:center;
   }
   #transition.show { display:flex; animation:flashIn .5s; }
+  #transition svg.tr-lights { position:absolute; inset:0; width:100%; height:100%; opacity:.9; }
+  .tr-balloon { position:absolute; bottom:-90px; z-index:2; pointer-events:none;
+    animation-name:riseBalloon; animation-timing-function:linear; animation-fill-mode:forwards; }
+  .tr-balloon .body, .tr-balloon .knot, .tr-balloon .string, .tr-balloon .sway { /* reuse balloon parts */ }
   @keyframes flashIn { from{opacity:0} to{opacity:1} }
   #transition h2 {
     font-family:Georgia,'Palatino Linotype','Times New Roman',serif;
@@ -599,6 +603,7 @@
 
 <!-- ============ TRANSITION ============ -->
 <div id="transition">
+  <svg class="tr-lights" id="trLightsSvg"></svg>
   <div class="ring"></div><div class="ring" style="animation-delay:.25s"></div><div class="ring" style="animation-delay:.5s"></div>
   <div class="angel-icon">🧚‍♀️</div>
   <h2>✨ Happy Birthday, Adhithi! ✨</h2>
@@ -687,18 +692,11 @@
 <script>
 /* ---------- Fairy lights (two warm golden strands across the top) ---------- */
 let lightsTimer = null;
-function buildLights(){
-  const svg = document.getElementById('lightsSvg');
-  const W = innerWidth, H = 135;
+function drawStrands(svg, W, H, strands, pid){
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.setAttribute('width', W);
   svg.setAttribute('height', H);
   const N = Math.max(14, Math.floor(W/60));
-  // two strands end-to-end crossing at center: an X shape
-  const strands = [
-    { p0:{x:0,   y:16}, c:{x:W*0.5, y:178}, p1:{x:W,   y:80}, off:0   },
-    { p0:{x:0,   y:80}, c:{x:W*0.5, y:178}, p1:{x:W,   y:16}, off:1.2 }
-  ];
   let html = '';
   strands.forEach((s, si) => {
     const pt = t => ({
@@ -713,7 +711,7 @@ function buildLights(){
       // yellow (left) -> orange -> red (right)
       const h = Math.round(50 - 52*t);
       const delay = ((i*0.14 + s.off) % 2.4).toFixed(2);
-      const gid = `bg${si}_${i}`;
+      const gid = `${pid}${si}_${i}`;
       html += `<defs><radialGradient id="${gid}" cx=".5" cy=".5" r=".5">
         <stop offset="0" stop-color="hsl(${h},100%,82%)" stop-opacity=".95"/>
         <stop offset=".4" stop-color="hsl(${h},100%,60%)" stop-opacity=".45"/>
@@ -725,7 +723,50 @@ function buildLights(){
   });
   svg.innerHTML = html;
 }
+function buildLights(){
+  const svg = document.getElementById('lightsSvg');
+  const W = innerWidth, H = 135;
+  // two strands end-to-end crossing at center: an X shape
+  const strands = [
+    { p0:{x:0,   y:16}, c:{x:W*0.5, y:178}, p1:{x:W,   y:80}, off:0   },
+    { p0:{x:0,   y:80}, c:{x:W*0.5, y:178}, p1:{x:W,   y:16}, off:1.2 }
+  ];
+  drawStrands(svg, W, H, strands, 't');
+}
 buildLights();
+
+/* ---------- Lights + balloons inside the birthday transition ---------- */
+function buildTrLights(){
+  const svg = document.getElementById('trLightsSvg');
+  const box = document.getElementById('transition');
+  const W = box.clientWidth, H = box.clientHeight;
+  if(!W || !H) return;
+  const strands = [
+    { p0:{x:0,    y:H*0.16}, c:{x:W*0.5, y:H*0.55}, p1:{x:W,    y:H*0.16}, off:0   },
+    { p0:{x:0,    y:H*0.34}, c:{x:W*0.5, y:H*0.72}, p1:{x:W,    y:H*0.34}, off:1.2 },
+    { p0:{x:0,    y:H*0.52}, c:{x:W*0.5, y:H*0.88}, p1:{x:W,    y:H*0.52}, off:0.6 }
+  ];
+  drawStrands(svg, W, H, strands, 'r');
+}
+function spawnTrBalloon(){
+  const tr = document.getElementById('transition');
+  const b = document.createElement('div');
+  b.className = 'tr-balloon';
+  const [c1, c2] = balloonColors[Math.floor(Math.random()*balloonColors.length)];
+  const size = 40 + Math.random()*30;
+  b.style.left = (Math.random()*88 + 6) + '%';
+  b.style.setProperty('--dx', (Math.random()*90 - 45) + 'px');
+  b.style.animationDuration = (12 + Math.random()*8) + 's';
+  b.innerHTML = `<div class="sway">
+    <div class="body" style="width:${size}px;height:${(size*1.28).toFixed(0)}px;
+      background:radial-gradient(circle at 32% 26%, rgba(255,255,255,.55), ${c1} 48%, ${c2});
+      box-shadow:0 0 22px ${c1}55, inset -5px -8px 12px rgba(0,0,0,.18);"></div>
+    <div class="knot" style="border-top-color:${c2}"></div>
+    <div class="string"></div>
+  </div>`;
+  b.addEventListener('animationend', ()=> b.remove());
+  tr.appendChild(b);
+}
 addEventListener('resize', ()=>{ clearTimeout(lightsTimer); lightsTimer = setTimeout(buildLights, 200); });
 
 /* ---------- Floating balloons ---------- */
@@ -968,15 +1009,18 @@ function ignite(){
 
   const tr = document.getElementById('transition');
   tr.classList.add('show');
+  buildTrLights();
+  for(let i=0;i<8;i++) setTimeout(spawnTrBalloon, 250 + i*280);
 
   setTimeout(()=>{
     tr.classList.remove('show');
+    tr.querySelectorAll('.tr-balloon').forEach(b => b.remove());
     document.getElementById('intro').style.display = 'none';
     const main = document.getElementById('main');
     main.classList.add('reveal');
     celebration = true;
     for(let i=0;i<6;i++) setTimeout(()=>launchFirework(true), i*220);
-  }, 1800);
+  }, 3400);
 }
 flame.addEventListener('click', ignite);
 igniteBtn.addEventListener('click', ignite);
