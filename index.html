@@ -695,14 +695,8 @@ function buildLights(){
     { p0:{x:0,   y:16}, c:{x:W*0.5, y:178}, p1:{x:W,   y:80}, off:0   },
     { p0:{x:0,   y:80}, c:{x:W*0.5, y:178}, p1:{x:W,   y:16}, off:1.2 }
   ];
-  let html = `<defs>
-    <radialGradient id="bulbGlow" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/>
-      <stop offset=".45" stop-color="#ffbf4d" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#ff9d2e" stop-opacity="0"/>
-    </radialGradient>
-  </defs>`;
-  for(const s of strands){
+  let html = '';
+  strands.forEach((s, si) => {
     const pt = t => ({
       x: (1-t)*(1-t)*s.p0.x + 2*(1-t)*t*s.c.x + t*t*s.p1.x,
       y: (1-t)*(1-t)*s.p0.y + 2*(1-t)*t*s.c.y + t*t*s.p1.y
@@ -712,11 +706,19 @@ function buildLights(){
     for(let i=0;i<=N;i++){
       const t = i/N;
       const {x, y} = pt(t);
+      // yellow (left) -> orange -> red (right)
+      const h = Math.round(50 - 52*t);
       const delay = ((i*0.14 + s.off) % 2.4).toFixed(2);
-      html += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="url(#bulbGlow)" style="animation-delay:${delay}s"/>
-               <circle class="bulb-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#fff3c4" style="animation-delay:${delay}s"/>`;
+      const gid = `bg${si}_${i}`;
+      html += `<defs><radialGradient id="${gid}" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="hsl(${h},100%,82%)" stop-opacity=".95"/>
+        <stop offset=".4" stop-color="hsl(${h},100%,60%)" stop-opacity=".45"/>
+        <stop offset="1" stop-color="hsl(${h},100%,55%)" stop-opacity="0"/>
+      </radialGradient></defs>`;
+      html += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="url(#${gid})" style="animation-delay:${delay}s"/>
+               <circle class="bulb-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="hsl(${h},100%,86%)" style="animation-delay:${delay}s"/>`;
     }
-  }
+  });
   svg.innerHTML = html;
 }
 buildLights();
