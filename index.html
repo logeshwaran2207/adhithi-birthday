@@ -997,64 +997,26 @@ const io = new IntersectionObserver(entries => {
 }, { threshold: 0.25 });
 document.querySelectorAll('.reveal-anim').forEach(el => io.observe(el));
 
-/* ---------- Background music (generated lullaby) ---------- */
-let audioCtx = null, musicGain = null, musicPlaying = false, musicTimer = null;
-const MELODY = [
-  [523.25,1],[587.33,1],[659.25,1],[783.99,1.5],[659.25,.5],[587.33,1],[523.25,1],
-  [440.00,1],[523.25,1],[587.33,1.5],[523.25,.5],[440.00,2],
-  [523.25,1],[659.25,1],[783.99,1],[880.00,1.5],[783.99,.5],[659.25,1],[587.33,1],
-  [523.25,1],[587.33,1],[659.25,2]
-];
-const BASS = [261.63,196.00,220.00,174.61];
-const BEAT = 0.42;
-let noteIdx = 0, bassIdx = 0, nextTime = 0;
+/* ---------- Background music (Dheema BGM) ---------- */
+const bgm = new Audio('bgm.mp3');
+bgm.loop = true;
+bgm.volume = 0.6;
+let musicPlaying = false;
+const musicBtn = document.getElementById('musicBtn');
 
-function playNote(freq, time, dur, vol, type){
-  const osc = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  osc.type = type || 'sine'; osc.frequency.value = freq;
-  g.gain.setValueAtTime(0, time);
-  g.gain.linearRampToValueAtTime(vol, time + 0.05);
-  g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-  osc.connect(g); g.connect(musicGain);
-  osc.start(time); osc.stop(time + dur + 0.1);
-}
-function scheduleMusic(){
-  while(nextTime < audioCtx.currentTime + 0.6){
-    const [f, b] = MELODY[noteIdx % MELODY.length];
-    playNote(f, nextTime, b*BEAT*1.8, 0.11, 'sine');
-    playNote(f*2, nextTime, b*BEAT*1.8, 0.026, 'triangle');
-    if(noteIdx % 4 === 0){
-      playNote(BASS[bassIdx % BASS.length], nextTime, BEAT*4, 0.045, 'sine');
-      bassIdx++;
-    }
-    noteIdx++; nextTime += b*BEAT;
-  }
-}
 function startMusic(){
   if(musicPlaying) return;
   musicPlaying = true;
-  try{
-    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
-    musicGain = audioCtx.createGain();
-    musicGain.gain.value = 0.5;
-    musicGain.connect(audioCtx.destination);
-    if(musicTimer) clearInterval(musicTimer);
-    nextTime = audioCtx.currentTime + 0.1;
-    musicTimer = setInterval(scheduleMusic, 200);
-    scheduleMusic();
-    document.getElementById('musicBtn').textContent = '🎶';
-  }catch(e){}
+  bgm.play().catch(()=>{});
+  musicBtn.textContent = '🎶';
 }
 function toggleMusic(){
   if(!musicPlaying){ startMusic(); return; }
   musicPlaying = !musicPlaying;
-  if(musicGain) musicGain.gain.value = musicPlaying ? 0.5 : 0;
-  document.getElementById('musicBtn').textContent = musicPlaying ? '🎶' : '🔇';
-  clearInterval(musicTimer);
-  if(musicPlaying){ nextTime = audioCtx.currentTime + 0.1; musicTimer = setInterval(scheduleMusic, 200); }
+  if(musicPlaying){ bgm.play().catch(()=>{}); } else { bgm.pause(); }
+  musicBtn.textContent = musicPlaying ? '🎶' : '🔇';
 }
-document.getElementById('musicBtn').addEventListener('click', toggleMusic);
+musicBtn.addEventListener('click', toggleMusic);
 </script>
 </body>
 </html>
