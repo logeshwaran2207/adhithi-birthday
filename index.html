@@ -78,15 +78,6 @@
     position:fixed; top:0; left:0; width:100%; height:95px; z-index:30;
     pointer-events:none; overflow:visible;
   }
-  .fairy-lights.bottom { top:auto; bottom:0; }
-  .fairy-lights.bottom svg { animation-name:lightsSwayB; }
-  @keyframes lightsSwayB { 0%,100%{ transform:rotate(.6deg);} 50%{ transform:rotate(-.6deg);} }
-  .fairy-lights.side { top:0; height:100vh; width:58px; }
-  .fairy-lights.side.left { left:0; }
-  .fairy-lights.side.right { right:0; }
-  .fairy-lights.side svg { animation:sideSway 9s ease-in-out infinite alternate; }
-  @keyframes sideSway { from{ transform:translateX(0);} to{ transform:translateX(5px);} }
-
   /* ---------- Balloons ---------- */
   .balloon { position:fixed; bottom:-110px; z-index:25; pointer-events:none;
     animation-name:riseBalloon; animation-timing-function:linear; animation-fill-mode:forwards; }
@@ -574,9 +565,6 @@
 <div class="planet p2" id="pl2"></div>
 <div class="planet p3" id="pl3"></div>
 <div class="fairy-lights"><svg id="lightsSvg"></svg></div>
-<div class="fairy-lights bottom"><svg id="lightsSvg2"></svg></div>
-<div class="fairy-lights side left"><svg id="lightsSvgL"></svg></div>
-<div class="fairy-lights side right"><svg id="lightsSvgR"></svg></div>
 <button id="musicBtn" title="Toggle music">🎵</button>
 
 <!-- ============ INTRO ============ -->
@@ -693,70 +681,37 @@
 </main>
 
 <script>
-/* ---------- Fairy lights (warm golden strings, top + bottom) ---------- */
+/* ---------- Fairy lights (two warm golden strands across the top) ---------- */
 let lightsTimer = null;
-function buildStrand(svg, mirror){
+function buildLights(){
+  const svg = document.getElementById('lightsSvg');
   const W = innerWidth, H = 95;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.setAttribute('width', W);
   svg.setAttribute('height', H);
   const N = Math.max(14, Math.floor(W/60));
-  const P0 = {x:0, y:14}, C = {x:W/2, y:96}, P1 = {x:W, y:14};
-  const yAt = t => {
-    const y = (1-t)*(1-t)*P0.y + 2*(1-t)*t*C.y + t*t*P1.y;
-    return mirror ? H - y : y;
-  };
-  const wireY0 = mirror ? H-14 : 14, wireYC = mirror ? H-96 : 96, wireY1 = mirror ? H-14 : 14;
+  // two strands: [endY, controlY, twinkleOffset]
+  const strands = [
+    { y0:14, cy:96, off:0   },
+    { y0:36, cy:72, off:1.2 }
+  ];
   let html = `<defs>
-    <radialGradient id="bulbGlow${mirror?2:1}" cx=".5" cy=".5" r=".5">
+    <radialGradient id="bulbGlow" cx=".5" cy=".5" r=".5">
       <stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/>
       <stop offset=".45" stop-color="#ffbf4d" stop-opacity=".45"/>
       <stop offset="1" stop-color="#ff9d2e" stop-opacity="0"/>
     </radialGradient>
-  </defs>
-  <path d="M0,${wireY0} Q${W/2},${wireYC} ${W},${wireY1}" stroke="rgba(255,255,255,.16)" stroke-width="2" fill="none"/>`;
-  for(let i=0;i<=N;i++){
-    const t = i/N;
-    const x = (1-t)*(1-t)*P0.x + 2*(1-t)*t*C.x + t*t*P1.x;
-    const y = yAt(t);
-    const delay = ((i*0.14 + (mirror?1.2:0)) % 2.4).toFixed(2);
-    const gid = mirror ? 'bulbGlow2' : 'bulbGlow1';
-    html += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="url(#${gid})" style="animation-delay:${delay}s"/>
-             <circle class="bulb-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#fff3c4" style="animation-delay:${delay}s"/>`;
-  }
-  svg.innerHTML = html;
-}
-function buildLights(){
-  buildStrand(document.getElementById('lightsSvg'), false);
-  buildStrand(document.getElementById('lightsSvg2'), true);
-  buildSideStrand(document.getElementById('lightsSvgL'), 0);
-  buildSideStrand(document.getElementById('lightsSvgR'), Math.PI);
-}
-
-/* vertical strands down left/right edges */
-function buildSideStrand(svg, phase){
-  const W = 58, H = innerHeight;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.setAttribute('width', W);
-  svg.setAttribute('height', H);
-  const count = Math.max(8, Math.floor(H/55));
-  const cx = W/2;
-  let html = `<defs>
-    <radialGradient id="sideGlow${phase? 'R':'L'}" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/>
-      <stop offset=".45" stop-color="#ffbf4d" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#ff9d2e" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <path d="M${cx},-10 C ${cx+16},${H*0.3} ${cx-16},${H*0.65} ${cx},${H+10}" stroke="rgba(255,255,255,.14)" stroke-width="2" fill="none"/>`;
-  const gid = phase ? 'sideGlowR' : 'sideGlowL';
-  for(let i=0;i<=count;i++){
-    const t = i/count;
-    const y = t*H;
-    const x = cx + 13*Math.sin(t*Math.PI*2 + phase);
-    const delay = ((i*0.11 + (phase?0.6:0)) % 2.4).toFixed(2);
-    html += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="url(#${gid})" style="animation-delay:${delay}s"/>
-             <circle class="bulb-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#fff3c4" style="animation-delay:${delay}s"/>`;
+  </defs>`;
+  for(const s of strands){
+    html += `<path d="M0,${s.y0} Q${W/2},${s.cy} ${W},${s.y0}" stroke="rgba(255,255,255,.16)" stroke-width="2" fill="none"/>`;
+    for(let i=0;i<=N;i++){
+      const t = i/N;
+      const x = (1-t)*(1-t)*0 + 2*(1-t)*t*(W/2) + t*t*W;
+      const y = (1-t)*(1-t)*s.y0 + 2*(1-t)*t*s.cy + t*t*s.y0;
+      const delay = ((i*0.14 + s.off) % 2.4).toFixed(2);
+      html += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="url(#bulbGlow)" style="animation-delay:${delay}s"/>
+               <circle class="bulb-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#fff3c4" style="animation-delay:${delay}s"/>`;
+    }
   }
   svg.innerHTML = html;
 }
