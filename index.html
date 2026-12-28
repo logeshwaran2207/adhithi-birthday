@@ -504,20 +504,6 @@
   }
   .exam-icons { font-size:1.6rem; letter-spacing:.4em; margin-bottom:14px; }
 
-  /* ---------- Fairy-light red scene ---------- */
-  .lights-scene {
-    padding:0; min-height:100vh; position:relative; overflow:hidden;
-    background:
-      radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255,120,60,.14), transparent 60%),
-      radial-gradient(ellipse 80% 55% at 50% 110%, rgba(120,10,10,.55), transparent 70%),
-      linear-gradient(180deg,#5c1010 0%, #3d0a0a 45%, #260505 100%);
-  }
-  .lights-scene svg { position:absolute; inset:0; width:100%; height:100%; }
-  .scene-bokeh { animation:sceneTwinkle 3s ease-in-out infinite; }
-  .scene-halo  { animation:sceneTwinkle 3s ease-in-out infinite; }
-  .scene-core  { animation:sceneTwinkle 3s ease-in-out infinite; }
-  @keyframes sceneTwinkle { 0%,100%{ opacity:.55; } 50%{ opacity:1; } }
-
   /* ---------- Finale ---------- */
   .finale-heading {
     font-size:clamp(1.7rem,5.5vw,3.3rem); font-weight:800; line-height:1.3;
@@ -685,11 +671,6 @@
     </div>
   </section>
 
-  <!-- Fairy-light red scene -->
-  <section class="section lights-scene" id="lightScene">
-    <svg id="sceneSvg" preserveAspectRatio="xMidYMid slice"></svg>
-  </section>
-
   <!-- Finale -->
   <section class="section" style="min-height:90vh">
     <h2 class="finale-heading reveal-anim">Keep Shining, Adhithi.<br>The Universe Is Lucky to Have You.<br>And So Am I. ❤️</h2>
@@ -735,67 +716,7 @@ function buildLights(){
   svg.innerHTML = html;
 }
 buildLights();
-addEventListener('resize', ()=>{ clearTimeout(lightsTimer); lightsTimer = setTimeout(()=>{ buildLights(); buildLightScene(); }, 200); });
-
-/* ---------- Red fairy-light scene ---------- */
-let sceneTimer = null;
-function buildLightScene(){
-  const sec = document.getElementById('lightScene');
-  const svg = document.getElementById('sceneSvg');
-  const W = sec.clientWidth, H = sec.clientHeight;
-  if(!W || !H) return;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.setAttribute('width', W);
-  svg.setAttribute('height', H);
-
-  let html = `<defs>
-    <radialGradient id="bokehG" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#fff3c4" stop-opacity=".8"/>
-      <stop offset=".4" stop-color="#ffd166" stop-opacity=".35"/>
-      <stop offset="1" stop-color="#ffbf4d" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="haloG" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/>
-      <stop offset=".5" stop-color="#ffbf4d" stop-opacity=".4"/>
-      <stop offset="1" stop-color="#ff9d2e" stop-opacity="0"/>
-    </radialGradient>
-  </defs>`;
-
-  const strandCount = 6;
-  for(let s=0;s<strandCount;s++){
-    const yBase = H*(0.10 + s*0.085) + (Math.random()*H*0.03);
-    const amp = H*(0.04 + Math.random()*0.07);
-    const drift = (Math.random()*H*0.05) * (s%2? 1 : -1);
-    const p0 = {x:-30, y:yBase}, c1 = {x:W*0.3, y:yBase-amp}, c2 = {x:W*0.65, y:yBase+amp}, p3 = {x:W+30, y:yBase+drift};
-    const pt = t => {
-      const u = 1-t;
-      return {
-        x: u*u*u*p0.x + 3*u*u*t*c1.x + 3*u*t*t*c2.x + t*t*t*p3.x,
-        y: u*u*u*p0.y + 3*u*u*t*c1.y + 3*u*t*t*c2.y + t*t*t*p3.y
-      };
-    };
-    // thin subtle wire
-    html += `<path d="M${p0.x},${p0.y.toFixed(1)} C${c1.x.toFixed(1)},${c1.y.toFixed(1)} ${c2.x.toFixed(1)},${c2.y.toFixed(1)} ${p3.x},${p3.y.toFixed(1)}"
-      stroke="rgba(255,214,140,.22)" stroke-width="1.4" fill="none"/>`;
-    // bulbs along the curve
-    const spacing = 34 + Math.random()*14;
-    const steps = Math.floor(W/spacing);
-    for(let i=0;i<=steps;i++){
-      const t = i/steps;
-      const {x, y} = pt(t);
-      const bright = 0.65 + Math.random()*0.35;
-      const d = (Math.random()*3).toFixed(2);
-      const bokehR = 11 + Math.random()*9;
-      const haloR = 5.5 + Math.random()*3;
-      const coreR = 2.2 + Math.random()*1.4;
-      html += `<circle class="scene-bokeh" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${bokehR.toFixed(1)}" fill="url(#bokehG)" opacity="${(0.16*bright).toFixed(2)}" style="animation-delay:${d}s"/>
-               <circle class="scene-halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${haloR.toFixed(1)}" fill="url(#haloG)" opacity="${(0.5*bright).toFixed(2)}" style="animation-delay:${d}s"/>
-               <circle class="scene-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${coreR.toFixed(1)}" fill="#fff8dc" opacity="${bright.toFixed(2)}" style="animation-delay:${d}s"/>`;
-    }
-  }
-  svg.innerHTML = html;
-}
-buildLightScene();
+addEventListener('resize', ()=>{ clearTimeout(lightsTimer); lightsTimer = setTimeout(buildLights, 200); });
 
 /* ---------- Floating balloons ---------- */
 const balloonColors = [
@@ -1044,7 +965,6 @@ function ignite(){
     const main = document.getElementById('main');
     main.classList.add('reveal');
     celebration = true;
-    buildLightScene();
     for(let i=0;i<6;i++) setTimeout(()=>launchFirework(true), i*220);
   }, 1800);
 }
@@ -1067,15 +987,9 @@ for(let i=0;i<8;i++){
 
 /* ---------- Scroll reveal ---------- */
 const io = new IntersectionObserver(entries => {
-  entries.forEach(en => {
-    if(en.isIntersecting){
-      en.target.classList.add('visible');
-      if(en.target.id === 'lightScene') buildLightScene();
-    }
-  });
+  entries.forEach(en => { if(en.isIntersecting) en.target.classList.add('visible'); });
 }, { threshold: 0.25 });
 document.querySelectorAll('.reveal-anim').forEach(el => io.observe(el));
-io.observe(document.getElementById('lightScene'));
 
 /* ---------- Background music (generated lullaby) ---------- */
 let audioCtx = null, musicGain = null, musicPlaying = false, musicTimer = null;
