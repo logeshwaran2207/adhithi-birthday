@@ -482,11 +482,15 @@
   /* ---------- KitKat ---------- */
   .kitkat-img {
     position:absolute; bottom:22px; right:-9%; width:125px; z-index:3;
-    transform:rotate(14deg);
+    --rot:14deg;
+    transform:rotate(var(--rot));
     filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));
     animation:kitkatBob 4.5s ease-in-out infinite;
   }
-  @keyframes kitkatBob { 50%{ transform:rotate(14deg) translateY(-6px); } }
+  .kitkat-img.k2 { left:-12%; right:auto; bottom:36px; width:95px; --rot:-20deg; z-index:2; animation-delay:-1.6s; }
+  .kitkat-img.k3 { right:-13%; bottom:2px; width:108px; --rot:7deg; z-index:2; animation-delay:-3s; }
+  .kitkat-img.k4 { left:-6%; bottom:4px; width:88px; --rot:-9deg; z-index:2; animation-delay:-2.3s; }
+  @keyframes kitkatBob { 50%{ transform:rotate(var(--rot,14deg)) translateY(-6px); } }
 
   /* ---------- Exam (SSC) ---------- */
   .exam-card {
@@ -534,7 +538,10 @@
     .tier.t1 { width:195px; } .tier.t2 { width:145px; } .tier.t3 { width:98px; }
     .candle.side.s1 { left:15%; } .candle.side.s2 { left:75%; }
     .cherry { bottom:186px; }
-    .kitkat-img { width:92px; right:-4%; bottom:18px; }
+    .kitkat-img { width:88px; right:-4%; bottom:18px; }
+    .kitkat-img.k2 { width:66px; left:-7%; bottom:30px; }
+    .kitkat-img.k3 { width:74px; right:-6%; bottom:0; }
+    .kitkat-img.k4 { width:60px; left:-3%; bottom:0; }
     .candle.center { bottom:188px; }
     .candle.side { bottom:88px; }
     .flame { bottom:40px; }
@@ -572,6 +579,9 @@
 
   <div class="cake-wrap">
     <div class="plate"></div>
+    <img class="kitkat-img k2" src="kitkat.png" alt="">
+    <img class="kitkat-img k3" src="kitkat.png" alt="">
+    <img class="kitkat-img k4" src="kitkat.png" alt="">
     <div class="tier t1"><div class="icing"></div></div>
     <div class="tier t2"><div class="icing"></div></div>
     <div class="tier t3"><div class="icing"></div></div>
