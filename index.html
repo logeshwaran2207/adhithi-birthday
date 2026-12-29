@@ -95,6 +95,20 @@
     border-left:6px solid transparent; border-right:6px solid transparent; border-top:8px solid #888; }
   .balloon .string, .tr-balloon .string { width:2px; height:70px; margin:0 auto;
     background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.12)); }
+  /* ---------- Sky lanterns ---------- */
+  .lantern { position:fixed; bottom:-90px; z-index:24; pointer-events:none;
+    animation-name:riseBalloon; animation-timing-function:linear; animation-fill-mode:forwards; }
+  .lantern .sway { animation:swayX 3.6s ease-in-out infinite alternate; }
+  .lantern .glow { position:absolute; inset:-16px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,190,90,.55), rgba(255,140,50,.18) 55%, transparent 72%);
+    animation:lanternPulse 2.6s ease-in-out infinite alternate; }
+  @keyframes lanternPulse { from{ opacity:.6; transform:scale(.92);} to{ opacity:1; transform:scale(1.08);} }
+  .lantern .body { width:36px; height:46px; margin:0 auto; position:relative;
+    border-radius:12px 12px 14px 14px;
+    background:radial-gradient(circle at 50% 78%, #fff8dc, #ffd166 42%, #ff8c42 78%, #a83c00);
+    box-shadow:0 0 26px 8px rgba(255,170,60,.4), inset 0 0 12px rgba(255,255,255,.4); }
+  .lantern .cap { width:22px; height:5px; margin:0 auto; background:#7a3f00; border-radius:2px; }
+  .lantern .base { width:15px; height:4px; margin:2px auto 0; background:#7a3f00; border-radius:2px; }
   .fairy-lights svg { display:block; overflow:visible; animation:lightsSway 7s ease-in-out infinite; transform-origin:top center; }
   @keyframes lightsSway { 0%,100%{ transform:rotate(-.6deg);} 50%{ transform:rotate(.6deg);} }
   .bulb { animation:bulbGlow 2.4s ease-in-out infinite; }
@@ -814,6 +828,26 @@ function spawnBalloon(){
 }
 setInterval(spawnBalloon, 3400);
 spawnBalloon();
+
+/* ---------- Floating sky lanterns ---------- */
+function spawnLantern(){
+  if(document.querySelectorAll('.lantern').length > 5) return;
+  const l = document.createElement('div');
+  l.className = 'lantern';
+  l.style.left = (Math.random()*88 + 6) + 'vw';
+  l.style.setProperty('--dx', (Math.random()*70 - 35) + 'px');
+  l.style.animationDuration = (24 + Math.random()*10) + 's';
+  l.innerHTML = `<div class="sway" style="position:relative;">
+    <div class="glow"></div>
+    <div class="cap"></div>
+    <div class="body"></div>
+    <div class="base"></div>
+  </div>`;
+  l.addEventListener('animationend', ()=> l.remove());
+  document.body.appendChild(l);
+}
+setInterval(spawnLantern, 6000);
+spawnLantern();
 
 /* ---------- Sprinkle decorations on cake tiers ---------- */
 const sprinkleColors = ['#c4b5fd','#a78bfa','#67e8f9','#e0e7ff','#fcd34d','#34d399'];
