@@ -803,12 +803,13 @@ function spawnTrBalloon(){
 addEventListener('resize', ()=>{ clearTimeout(lightsTimer); lightsTimer = setTimeout(buildLights, 200); });
 
 /* ---------- Floating balloons ---------- */
+const MOBILE = matchMedia('(max-width:768px)').matches || matchMedia('(pointer:coarse)').matches;
 const balloonColors = [
   ['#f472b6','#be185d'], ['#a78bfa','#6d28d9'], ['#67e8f9','#0e7490'],
   ['#fde047','#d97706'], ['#f9a8d4','#db2777'], ['#6ee7b7','#047857'], ['#fda4af','#9f1239']
 ];
 function spawnBalloon(){
-  if(document.querySelectorAll('.balloon').length > 4) return;
+  if(document.querySelectorAll('.balloon').length > (MOBILE?2:4)) return;
   const b = document.createElement('div');
   b.className = 'balloon';
   const [c1, c2] = balloonColors[Math.floor(Math.random()*balloonColors.length)];
@@ -826,12 +827,12 @@ function spawnBalloon(){
   b.addEventListener('animationend', ()=> b.remove());
   document.body.appendChild(b);
 }
-setInterval(spawnBalloon, 5000);
+setInterval(spawnBalloon, MOBILE ? 8000 : 5000);
 spawnBalloon();
 
 /* ---------- Floating sky lanterns ---------- */
 function spawnLantern(){
-  if(document.querySelectorAll('.lantern').length > 5) return;
+  if(document.querySelectorAll('.lantern').length > (MOBILE?2:5)) return;
   const l = document.createElement('div');
   l.className = 'lantern';
   l.style.left = (Math.random()*88 + 6) + 'vw';
@@ -846,7 +847,7 @@ function spawnLantern(){
   l.addEventListener('animationend', ()=> l.remove());
   document.body.appendChild(l);
 }
-setInterval(spawnLantern, 6000);
+setInterval(spawnLantern, MOBILE ? 12000 : 6000);
 spawnLantern();
 
 /* ---------- Sprinkle decorations on cake tiers ---------- */
@@ -930,7 +931,6 @@ const fx = document.getElementById('fx');
 const fctx = fx.getContext('2d');
 let particles = [], fireworks = [], hearts = [];
 let celebration = false;
-const MOBILE = matchMedia('(max-width:768px)').matches || matchMedia('(pointer:coarse)').matches;
 function resizeFx(){ fx.width = innerWidth; fx.height = innerHeight; }
 addEventListener('resize', resizeFx); resizeFx();
 
