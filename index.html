@@ -930,12 +930,13 @@ const fx = document.getElementById('fx');
 const fctx = fx.getContext('2d');
 let particles = [], fireworks = [], hearts = [];
 let celebration = false;
+const MOBILE = matchMedia('(max-width:768px)').matches || matchMedia('(pointer:coarse)').matches;
 function resizeFx(){ fx.width = innerWidth; fx.height = innerHeight; }
 addEventListener('resize', resizeFx); resizeFx();
 
 const COLORS = ['#ffd166','#ffb347','#ff8c42','#ff6b6b','#ff9f68','#ffe8a3','#f7b267','#e85d5d'];
 
-const MAX_PARTICLES = 550;
+const MAX_PARTICLES = MOBILE ? 300 : 550;
 function putParticle(x, y, vx, vy, extra){
   particles.push(Object.assign({
     x, y, vx, vy,
@@ -1025,10 +1026,10 @@ let lastFirework = 0;
 function fxLoop(t){
   fctx.clearRect(0,0,fx.width,fx.height);
 
-  if(celebration && t - lastFirework > (Math.random()<0.25?1600:2800)){
-    launchFirework(Math.random()<0.2); lastFirework = t;
+  if(celebration && t - lastFirework > (Math.random()<0.25?(MOBILE?2400:1600):(MOBILE?4200:2800))){
+    launchFirework(Math.random()<(MOBILE?0.1:0.2)); lastFirework = t;
   }
-  if(celebration && Math.random()<0.015) spawnHeart();
+  if(celebration && Math.random()<(MOBILE?0.008:0.015)) spawnHeart();
 
   for(let i=fireworks.length-1;i>=0;i--){
     const f = fireworks[i];
@@ -1036,7 +1037,8 @@ function fxLoop(t){
     fctx.globalAlpha = 0.8; fctx.fillStyle = f.color;
     fctx.beginPath(); fctx.arc(f.x, f.y, 2.5, 0, Math.PI*2); fctx.fill();
     if(f.y <= f.ty || f.vy > -0.8){
-      shapeBurst(f.x, f.y, f.shape || 'peony', f.big?90:60, f.big?6.5:5);
+      const fwN = Math.round((f.big?90:60) * (MOBILE?0.55:1));
+      shapeBurst(f.x, f.y, f.shape || 'peony', fwN, f.big?6.5:5);
       fireworks.splice(i,1);
     }
   }
@@ -1098,7 +1100,7 @@ setInterval(()=>{
   const f = document.getElementById('flame');
   const r = f.getBoundingClientRect();
   burst(r.left + r.width/2, r.top + r.height/2, 2, 0.8, 10);
-}, 520);
+}, MOBILE ? 850 : 520);
 
 /* ---------- Ignition ---------- */
 const flame = document.getElementById('flame');
@@ -1114,9 +1116,11 @@ function ignite(){
   const cx = r.left + r.width/2, cy = r.top + r.height/2;
 
   flame.classList.add('lit','burst');
-  burst(cx, cy, 170, 9);
-  setTimeout(()=> burst(cx, cy, 100, 6.5), 180);
-  for(let i=0;i<10;i++) setTimeout(()=> launchFirework(i%3===0), 300 + i*340);
+  const ig = MOBILE ? 0.6 : 1;
+  burst(cx, cy, Math.round(170*ig), 9);
+  setTimeout(()=> burst(cx, cy, Math.round(100*ig), 6.5), 180);
+  const volley = MOBILE ? 6 : 10;
+  for(let i=0;i<volley;i++) setTimeout(()=> launchFirework(i%3===0), 300 + i*340);
 
   document.querySelectorAll('.candle.side .flame').forEach(f => {
     const fr = f.getBoundingClientRect();
