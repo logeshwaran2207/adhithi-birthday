@@ -808,7 +808,7 @@ const balloonColors = [
   ['#fde047','#d97706'], ['#f9a8d4','#db2777'], ['#6ee7b7','#047857'], ['#fda4af','#9f1239']
 ];
 function spawnBalloon(){
-  if(document.querySelectorAll('.balloon').length > 7) return;
+  if(document.querySelectorAll('.balloon').length > 4) return;
   const b = document.createElement('div');
   b.className = 'balloon';
   const [c1, c2] = balloonColors[Math.floor(Math.random()*balloonColors.length)];
@@ -826,7 +826,7 @@ function spawnBalloon(){
   b.addEventListener('animationend', ()=> b.remove());
   document.body.appendChild(b);
 }
-setInterval(spawnBalloon, 3400);
+setInterval(spawnBalloon, 5000);
 spawnBalloon();
 
 /* ---------- Floating sky lanterns ---------- */
