@@ -41,7 +41,7 @@
   @keyframes auroraSpin { to{ transform:rotate(360deg); } }
 
   .star-canvas, .fx-canvas { position:fixed; inset:0; z-index:-2; pointer-events:none; }
-  .fx-canvas { z-index:60; }
+  .fx-canvas { z-index:75; }
 
   .planet {
     position:fixed; border-radius:50%; z-index:-1; pointer-events:none;
@@ -1055,10 +1055,9 @@ function ignite(){
   const cx = r.left + r.width/2, cy = r.top + r.height/2;
 
   flame.classList.add('lit','burst');
-  burst(cx, cy, 200, 9);
-  setTimeout(()=> burst(cx, cy, 150, 6.5), 180);
-  setTimeout(()=> burst(cx, cy, 100, 4.5), 400);
-  setTimeout(()=> burst(cx, cy, 60, 3.2), 650);
+  burst(cx, cy, 170, 9);
+  setTimeout(()=> burst(cx, cy, 100, 6.5), 180);
+  for(let i=0;i<10;i++) setTimeout(()=> launchFirework(i%3===0), 300 + i*340);
 
   document.querySelectorAll('.candle.side .flame').forEach(f => {
     const fr = f.getBoundingClientRect();
