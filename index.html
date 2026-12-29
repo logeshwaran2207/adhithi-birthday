@@ -1040,16 +1040,32 @@ function fxLoop(t){
       fireworks.splice(i,1);
     }
   }
+  fctx.globalCompositeOperation = 'lighter';
   for(let i=particles.length-1;i>=0;i--){
     const p = particles[i];
+    const px = p.x, py = p.y;
     p.x += p.vx; p.y += p.vy; p.vy += 0.045*(p.grav||1); p.vx *= 0.985; p.life -= p.decay;
     if(p.life <= 0){ particles.splice(i,1); continue; }
-    fctx.globalAlpha = Math.max(p.life,0);
-    fctx.fillStyle = p.color;
-    if(p.heart) drawHeart(fctx, p.x, p.y, p.r*4, p.color);
-    else if(p.star) drawStar(fctx, p.x, p.y, p.r*5*p.life, p.color);
-    else { fctx.beginPath(); fctx.arc(p.x,p.y,p.r*p.life*1.6,0,Math.PI*2); fctx.fill(); }
+    const alpha = Math.max(p.life,0);
+    if(p.heart){
+      fctx.globalAlpha = alpha; fctx.fillStyle = p.color;
+      drawHeart(fctx, p.x, p.y, p.r*4, p.color);
+    } else if(p.star){
+      fctx.globalAlpha = alpha; fctx.fillStyle = p.color;
+      drawStar(fctx, p.x, p.y, p.r*5*alpha, p.color);
+    } else {
+      // glowing streak trailing behind the particle, like a firework spark
+      const tx = p.x - p.vx*3.2, ty = p.y - p.vy*3.2;
+      fctx.globalAlpha = alpha*0.55; fctx.strokeStyle = p.color;
+      fctx.lineWidth = Math.max(0.6, p.r*alpha*0.9); fctx.lineCap = 'round';
+      fctx.beginPath(); fctx.moveTo(tx, ty); fctx.lineTo(p.x, p.y); fctx.stroke();
+      fctx.globalAlpha = alpha; fctx.fillStyle = '#fff';
+      fctx.beginPath(); fctx.arc(p.x, p.y, Math.max(0.5, p.r*alpha*0.85), 0, Math.PI*2); fctx.fill();
+      fctx.fillStyle = p.color;
+      fctx.beginPath(); fctx.arc(px, py, p.r*alpha*0.9, 0, Math.PI*2); fctx.fill();
+    }
   }
+  fctx.globalCompositeOperation = 'source-over';
   fctx.globalAlpha = 1;
   for(let i=hearts.length-1;i>=0;i--){
     const h = hearts[i];
