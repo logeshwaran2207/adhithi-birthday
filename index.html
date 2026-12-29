@@ -724,7 +724,7 @@ function drawStrands(svg, W, H, strands, pid){
         <stop offset=".4" stop-color="hsl(${h},100%,60%)" stop-opacity=".45"/>
         <stop offset="1" stop-color="hsl(${h},100%,55%)" stop-opacity="0"/>
       </radialGradient></defs>`;
-      const isStar = (i % 5 === 2);
+      const isStar = (i % 2 === 1);
       if(isStar){
         const R = 7.5, r = 3.1, pts = [];
         for(let k = 0; k < 10; k++){
